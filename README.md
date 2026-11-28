@@ -4,13 +4,13 @@
 
 ## 📖 Despre aplicație
 
-**Outlet Galaxy** este o aplicație mobilă de tip outlet, dezvoltată în **Android Studio**, folosind limbajul **Kotlin** și framework-ul **Jetpack Compose**. Aplicația își propune să ofere utilizatorilor o experiență modernă și interactivă de cumpărături online, punând la dispoziție produse vestimentare, încălțăminte și accesorii la prețuri reduse.
+**Outlet Galaxy** este o aplicație mobilă de tip outlet, dezvoltată în **Android Studio**, folosind limbajul **Kotlin** și framework-ul **Jetpack Compose**. Aplicația își propune să ofere utilizatorilor o experiență modernă și interactivă de cumpărături online, punând la dispoziție produse vestimentare prețuri reduse.
 
-Conceptul aplicației se bazează pe un design **Cosmic Premium**, inspirat din universul interstelar, care combină nuanțe întunecate de albastru și violet cu accente neon, efecte grafice și animații fluide. Scopul este crearea unei interfețe atractive, intuitive și dinamice, care să transforme experiența obișnuită de shopping într-una futuristă.
+Conceptul aplicației se bazează pe un design **Minimalist**, inspirat din viata de zi cu zi, unde se poate observa atat din design-ul multor site-uri cat si din arhitectura noilor cladiri ca se merge pe ideea de simplu fara prea multe ornamente sau culori. Nunantele aplicatie mele sunt de negru, gri si alb accentuand ideea de minimalism.
 
 ## 🛍️ Funcționalități principale
 
-Aplicația permite explorarea produselor prin intermediul unei pagini principale (**Home**), accesibile fără autentificare. Utilizatorii pot naviga între colecțiile dedicate femeilor și bărbaților, pot vizualiza produse și reduceri, pot căuta articole după nume sau brand și pot utiliza filtre și opțiuni de sortare pentru identificarea produselor dorite.
+Aplicația permite explorarea produselor prin intermediul unei pagini principale (**Home**), accesibile doar in urma autentificarii/inregistrarii in aplicatie. Utilizatorii pot naviga între colecțiile dedicate femeilor și bărbaților, pot vizualiza produse și reduceri, pot căuta articole după nume sau brand și pot utiliza filtre și opțiuni de sortare pentru identificarea produselor dorite.
 
 De asemenea, aplicația include un sistem de coș de cumpărături, unde utilizatorii pot adăuga produse, selecta mărimile disponibile și vizualiza valoarea totală a cumpărăturilor. Sunt prevăzute și funcționalități precum salvarea produselor favorite, autentificarea, înregistrarea utilizatorilor și gestionarea profilului personal.
 
