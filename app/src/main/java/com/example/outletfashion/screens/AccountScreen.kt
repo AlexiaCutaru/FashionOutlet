@@ -2,6 +2,11 @@
 package com.example.outletfashion.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.outletfashion.data.local.LoyaltyEntity
+import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,17 +22,23 @@ import com.example.outletfashion.ui.theme.*
 
 @Composable
 fun AccountScreen(
+    account: LoyaltyEntity,
     favoriteCount: Int,
-    onFavoritesClick: () -> Unit
+    onFavoritesClick: () -> Unit,
+    onClubClick: () -> Unit,
+    onMatchClick: () -> Unit,
+    onVisionClick: () -> Unit,
+    onOutfitsClick: () -> Unit,
+    onShakeClick: () -> Unit,
+    onLogout: () -> Unit,
+    busy: Boolean
 ) {
     var fullName by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser?.email.orEmpty()) }
     var phone by remember { mutableStateOf("") }
 
     var editingProfile by remember { mutableStateOf(false) }
-    var selectedSection by remember {
-        mutableStateOf<String?>(null)
-    }
+
 
     Column(
         modifier = Modifier
@@ -80,39 +91,30 @@ fun AccountScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        AccountMenuItem(
-            title = "PERSONAL DETAILS",
-            subtitle = "Name, email and phone",
-            onClick = { editingProfile = true }
-        )
-
-        AccountMenuItem(
-            title = "MY ORDERS",
-            subtitle = "Your order history",
-            onClick = { selectedSection = "MY ORDERS" }
-        )
-
-        AccountMenuItem(
-            title = "MY FAVORITES",
-            subtitle = "$favoriteCount saved items",
-            onClick = onFavoritesClick
-        )
-
-        AccountMenuItem(
-            title = "DELIVERY ADDRESSES",
-            subtitle = "Manage your addresses",
-            onClick = {
-                selectedSection = "DELIVERY ADDRESSES"
-            }
-        )
-
-        AccountMenuItem(
-            title = "CUSTOMER SUPPORT",
-            subtitle = "Help and contact",
-            onClick = {
-                selectedSection = "CUSTOMER SUPPORT"
-            }
-        )
+        Column(
+            Modifier.fillMaxWidth().background(LuxuryBlack)
+                .clickable(onClick = onClubClick).padding(22.dp)
+        ) {
+            Text("GALAXY CLUB", color = LuxuryWhite, fontSize = 11.sp, letterSpacing = 2.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(account.level, color = LuxuryWhite, fontSize = 26.sp, fontWeight = FontWeight.Light)
+            Spacer(Modifier.height(8.dp))
+            Text("${account.availablePoints} PTS   →", color = LuxuryWhite, fontSize = 18.sp)
+        }
+        Spacer(Modifier.height(28.dp))
+        Text("01 / YOUR PERSONAL STYLE", color = LuxuryGray, fontSize = 11.sp, letterSpacing = 1.sp)
+        AccountMenuItem("GALAXY MATCH", "Discover your personal style", onMatchClick, Icons.Outlined.AutoAwesome)
+        AccountMenuItem("GALAXY VISION", "Style with a photo", onVisionClick, Icons.Outlined.CameraAlt)
+        AccountMenuItem("MY OUTFITS", "Create and manage your looks", onOutfitsClick, Icons.Outlined.Checkroom)
+        AccountMenuItem("SHAKE TO DISCOVER", "Let fashion surprise you", onShakeClick, Icons.Outlined.PhoneAndroid)
+        Spacer(Modifier.height(24.dp))
+        Text("02 / YOUR ACCOUNT", color = LuxuryGray, fontSize = 11.sp, letterSpacing = 1.sp)
+        AccountMenuItem("PERSONAL DETAILS", "Session-only profile preview", { editingProfile = true }, Icons.Outlined.Person)
+        AccountMenuItem("MY FAVORITES", "$favoriteCount saved items", onFavoritesClick, Icons.Outlined.FavoriteBorder)
+        Spacer(Modifier.height(20.dp))
+        OutlinedButton(onClick = onLogout, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Text("LOG OUT")
+        }
 
         Spacer(Modifier.height(38.dp))
 
@@ -190,42 +192,14 @@ fun AccountScreen(
         )
     }
 
-    if (selectedSection != null) {
-        AlertDialog(
-            onDismissRequest = { selectedSection = null },
-            title = {
-                Text(selectedSection ?: "")
-            },
-            text = {
-                Text(
-                    when (selectedSection) {
-                        "MY ORDERS" ->
-                            "No orders yet. Order history will be available in a future version."
-
-                        "DELIVERY ADDRESSES" ->
-                            "Saved delivery addresses will be available soon."
-
-                        else ->
-                            "Customer support options will be added soon."
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { selectedSection = null }
-                ) {
-                    Text("OK", color = LuxuryBlack)
-                }
-            }
-        )
-    }
 }
 
 @Composable
 private fun AccountMenuItem(
     title: String,
     subtitle: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    icon: ImageVector
 ) {
     Column(
         modifier = Modifier
@@ -237,6 +211,8 @@ private fun AccountMenuItem(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(icon, contentDescription = null, tint = LuxuryBlack, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(16.dp))
             Column(
                 modifier = Modifier.weight(1f)
             ) {

@@ -1,28 +1,27 @@
 package com.example.outletfashion.data.local
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OutfitDao {
-
-    // CREATE - Adauga o tinuta noua
     @Insert
     suspend fun insertOutfit(outfit: OutfitEntity)
 
-    // READ - Citeste toate tinutele salvate
-    @Query("SELECT * FROM outfits ORDER BY id DESC")
-    fun getAllOutfits(): Flow<List<OutfitEntity>>
+    @Query("SELECT * FROM outfits WHERE userId = :userId ORDER BY id DESC")
+    fun getAllOutfits(userId: String): Flow<List<OutfitEntity>>
 
-    // UPDATE - Modifica o tinuta existenta
-    @Update
-    suspend fun updateOutfit(outfit: OutfitEntity)
+    @Query("UPDATE outfits SET name = :name, style = :style, budget = :budget WHERE id = :id AND userId = :userId")
+    suspend fun updateOutfit(id: Int, userId: String, name: String, style: String, budget: Double): Int
 
-    // DELETE - Sterge o tinuta
-    @Delete
-    suspend fun deleteOutfit(outfit: OutfitEntity)
+    @Query("DELETE FROM outfits WHERE id = :id AND userId = :userId")
+    suspend fun deleteOutfit(id: Int, userId: String): Int
+
+    @Query("SELECT COUNT(*) FROM outfits WHERE userId = ''")
+    fun observeLegacyCount(): Flow<Int>
+
+    @Query("UPDATE outfits SET userId = :userId WHERE userId = '' AND :userId != ''")
+    suspend fun importLegacyOutfits(userId: String): Int
 }

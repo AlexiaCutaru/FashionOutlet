@@ -1,10 +1,10 @@
-
 package com.example.outletfashion.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,10 +14,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.outletfashion.data.model.CartItem
 import com.example.outletfashion.ui.theme.*
+import kotlin.math.roundToInt
 
 @Composable
 fun CheckoutScreen(
     cartItems: List<CartItem>,
+    discountPercent: Int,
+    busy: Boolean,
+    ready: Boolean,
+    onConfirm: (Int) -> Unit,
     onBack: () -> Unit
 ) {
     var fullName by remember { mutableStateOf("") }
@@ -33,8 +38,19 @@ fun CheckoutScreen(
         it.product.price * it.quantity
     }
 
-    val shipping = if (deliveryMethod == "Curier") 19.90 else 0.0
-    val total = subtotal + shipping
+    val discountAmount =
+        (subtotal * discountPercent).roundToInt() / 100.0
+
+    val discountedSubtotal =
+        (subtotal - discountAmount).coerceAtLeast(0.0)
+
+    val shipping =
+        if (deliveryMethod == "Curier") 19.90 else 0.0
+
+    val total = discountedSubtotal + shipping
+
+    val earnedPoints =
+        discountedSubtotal.toInt()
 
     val formValid = fullName.isNotBlank() &&
             phone.isNotBlank() &&
@@ -49,7 +65,10 @@ fun CheckoutScreen(
             .fillMaxSize()
             .background(LuxuryWhite)
     ) {
-        TextButton(onClick = onBack) {
+        TextButton(
+            onClick = onBack,
+            enabled = !busy
+        ) {
             Text("← BACK TO BAG", color = LuxuryBlack)
         }
 
@@ -132,6 +151,7 @@ fun CheckoutScreen(
                     selected = deliveryMethod == "Curier",
                     onClick = { deliveryMethod = "Curier" }
                 )
+
                 Text(
                     "Courier delivery",
                     fontSize = 13.sp,
@@ -146,6 +166,7 @@ fun CheckoutScreen(
                     selected = deliveryMethod == "Ridicare",
                     onClick = { deliveryMethod = "Ridicare" }
                 )
+
                 Text(
                     "Store pickup (demo)",
                     fontSize = 13.sp,
@@ -162,7 +183,8 @@ fun CheckoutScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 7.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement =
+                        Arrangement.SpaceBetween
                 ) {
                     Text(
                         "${item.product.name} (${item.size}) x${item.quantity}",
@@ -187,13 +209,22 @@ fun CheckoutScreen(
             )
 
             SummaryRow("Subtotal", subtotal)
+
+            if (discountPercent > 0) {
+                SummaryRow(
+                    "Galaxy Club ($discountPercent% OFF)",
+                    -discountAmount
+                )
+            }
+
             SummaryRow("Shipping (demo)", shipping)
 
             Spacer(Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement =
+                    Arrangement.SpaceBetween
             ) {
                 Text(
                     "TOTAL",
@@ -210,16 +241,60 @@ fun CheckoutScreen(
                 )
             }
 
+            Spacer(Modifier.height(24.dp))
+
+            // GALAXY CLUB REWARDS
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(LuxuryBlack)
+                    .padding(20.dp)
+            ) {
+                Text(
+                    "GALAXY CLUB",
+                    fontSize = 12.sp,
+                    letterSpacing = 2.sp,
+                    color = LuxuryWhite
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                Text(
+                    "+$earnedPoints PTS",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Light,
+                    color = LuxuryWhite
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    "Points you will earn with this order.",
+                    fontSize = 12.sp,
+                    color = LuxuryWhite
+                )
+
+                if (discountPercent > 0) {
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        "Your $discountPercent% reward has been applied.",
+                        fontSize = 12.sp,
+                        color = LuxuryWhite
+                    )
+                }
+            }
+
             Spacer(Modifier.height(25.dp))
 
             Button(
                 onClick = { orderPreview = true },
-                enabled = formValid,
+                enabled = formValid && !busy && ready,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(55.dp),
-                shape = androidx.compose.foundation.shape
-                    .RoundedCornerShape(0.dp),
+                shape = RoundedCornerShape(0.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = LuxuryBlack,
                     contentColor = LuxuryWhite
@@ -234,7 +309,7 @@ fun CheckoutScreen(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                "Demo only. No order or payment will be processed.",
+                "Academic demo only. No real order or payment will be processed.",
                 fontSize = 11.sp,
                 color = LuxuryGray
             )
@@ -243,23 +318,46 @@ fun CheckoutScreen(
 
     if (orderPreview) {
         AlertDialog(
-            onDismissRequest = { orderPreview = false },
-            title = { Text("Order preview") },
+            onDismissRequest = {
+                if (!busy) {
+                    orderPreview = false
+                }
+            },
+            title = {
+                Text("Order preview")
+            },
             text = {
                 Text(
                     "Name: $fullName\n" +
                             "City: $city\n" +
                             "Delivery: $deliveryMethod\n" +
-                            "Total: %.2f LEI\n\n".format(total) +
-                            "This is a demonstration. " +
-                            "No real order has been placed."
+                            "Total: %.2f LEI\n".format(total) +
+                            "Galaxy Club: +$earnedPoints PTS\n\n" +
+                            "Confirm this demo order to earn your loyalty points. No real payment will be processed."
                 )
             },
             confirmButton = {
                 TextButton(
-                    onClick = { orderPreview = false }
+                    onClick = {
+                        onConfirm(earnedPoints)
+                    },
+                    enabled = !busy && formValid && ready
                 ) {
-                    Text("OK")
+                    Text(
+                        if (busy) "SAVING..."
+                        else "CONFIRM DEMO ORDER",
+                        color = LuxuryBlack
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        orderPreview = false
+                    },
+                    enabled = !busy
+                ) {
+                    Text("CANCEL", color = LuxuryGray)
                 }
             }
         )
@@ -308,9 +406,15 @@ private fun SummaryRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement =
+            Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 12.sp, color = LuxuryGray)
+        Text(
+            label,
+            fontSize = 12.sp,
+            color = LuxuryGray
+        )
+
         Text(
             "%.2f LEI".format(amount),
             fontSize = 12.sp,

@@ -2,6 +2,10 @@
 package com.example.outletfashion.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.outletfashion.ui.theme.*
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,6 +35,8 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(LuxuryWhite)
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -41,6 +47,8 @@ fun LoginScreen(
         Text(
             text = "OUTLET GALAXY",
             style = MaterialTheme.typography.titleMedium,
+            letterSpacing = 3.sp,
+            color = LuxuryBlack,
             fontWeight = FontWeight.Light
         )
 
@@ -69,6 +77,7 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
             ),
+            enabled = !isLoading,
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -86,6 +95,7 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
             ),
+            enabled = !isLoading,
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -133,7 +143,8 @@ fun LoginScreen(
                 }
             },
             enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(0.dp),
+            modifier = Modifier.fillMaxWidth().height(55.dp)
         ) {
             Text(if (isLoading) "SIGNING IN..." else "LOG IN")
         }

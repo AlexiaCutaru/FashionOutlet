@@ -10,7 +10,6 @@ val LuxuryLightGray = Color(0xFFF5F5F3)
 val LuxuryBorder = Color(0xFFE5E5E5)
 val LuxuryRed = Color(0xFFB34B50)
 
-// Compatibilitate cu denumirile vechi
 val CosmicBlack = LuxuryBlack
 val CosmicNavy = LuxuryWhite
 val CosmicSurface = LuxuryLightGray

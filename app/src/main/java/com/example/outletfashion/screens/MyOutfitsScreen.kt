@@ -10,13 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.room.Room
 import com.example.outletfashion.data.local.OutfitDatabase
 import com.example.outletfashion.data.local.OutfitEntity
 import kotlinx.coroutines.launch
 
 @Composable
 fun MyOutfitsScreen(
+    userId: String,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -27,8 +27,11 @@ fun MyOutfitsScreen(
         database.outfitDao()
     }
 
-    val outfits by dao.getAllOutfits()
-        .collectAsState(initial = emptyList())
+    val outfitsFlow = remember(dao, userId) { dao.getAllOutfits(userId) }
+    val outfits by outfitsFlow.collectAsState(initial = emptyList())
+    val legacyFlow = remember(dao) { dao.observeLegacyCount() }
+    val legacyCount by legacyFlow.collectAsState(initial = 0)
+    var confirmImport by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
 
@@ -89,6 +92,13 @@ fun MyOutfitsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        if (legacyCount > 0) {
+            Text("$legacyCount older outfits have no account assigned.")
+            TextButton(onClick = { confirmImport = true }) {
+                Text("IMPORT MY OLD OUTFITS")
+            }
+        }
+
         if (outfits.isEmpty()) {
             Text("No outfits saved yet.")
         } else {
@@ -130,7 +140,7 @@ fun MyOutfitsScreen(
                                 OutlinedButton(
                                     onClick = {
                                         scope.launch {
-                                            dao.deleteOutfit(outfit)
+                                            dao.deleteOutfit(outfit.id, userId)
                                         }
                                     }
                                 ) {
@@ -142,6 +152,23 @@ fun MyOutfitsScreen(
                 }
             }
         }
+    }
+
+    if (confirmImport) {
+        AlertDialog(
+            onDismissRequest = { confirmImport = false },
+            title = { Text("Import older outfits?") },
+            text = { Text("Only continue if all older outfits belong to you. Their original owner was not recorded. They will be assigned to this account.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmImport = false
+                    scope.launch { dao.importLegacyOutfits(userId) }
+                }) { Text("IMPORT") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmImport = false }) { Text("CANCEL") }
+            }
+        )
     }
 
     if (showDialog) {
@@ -185,7 +212,7 @@ fun MyOutfitsScreen(
                 TextButton(
                     enabled = name.isNotBlank() &&
                             style.isNotBlank() &&
-                            (budget.toDoubleOrNull()?.let { it >= 0.0 } == true),
+                            (budget.toDoubleOrNull()?.let { it.isFinite() && it >= 0.0 } == true),
                     onClick = {
                         val budgetValue = budget.toDoubleOrNull()
                             ?: return@TextButton
@@ -194,14 +221,16 @@ fun MyOutfitsScreen(
                             id = editingOutfit?.id ?: 0,
                             name = name.trim(),
                             style = style.trim(),
-                            budget = budgetValue
+                            budget = budgetValue,
+                            userId = userId
                         )
 
+                        val isNew = editingOutfit == null
                         scope.launch {
-                            if (editingOutfit == null) {
+                            if (isNew) {
                                 dao.insertOutfit(outfit)
                             } else {
-                                dao.updateOutfit(outfit)
+                                dao.updateOutfit(outfit.id, userId, outfit.name, outfit.style, outfit.budget)
                             }
                         }
 

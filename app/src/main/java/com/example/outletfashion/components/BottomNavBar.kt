@@ -3,7 +3,10 @@ package com.example.outletfashion.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -36,7 +39,8 @@ fun BottomNavBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(68.dp),
+                .height(72.dp)
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             labels.forEachIndexed { index, label ->
@@ -46,7 +50,7 @@ fun BottomNavBar(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable { onTabSelected(index) },
+                        .selectable(selected = selected, onClick = { onTabSelected(index) }, role = Role.Tab),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -60,7 +64,8 @@ fun BottomNavBar(
 
                     Text(
                         text = label,
-                        fontSize = 9.sp,
+                        fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
                         letterSpacing = 0.5.sp,
                         color = if (selected)
                             LuxuryBlack else LuxuryGray

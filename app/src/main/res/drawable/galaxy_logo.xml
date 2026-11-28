@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Litera O -->
+    <path
+        android:pathData="M42,39 C25,39 25,69 42,69 C59,69 59,39 42,39 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5" />
+
+    <!-- Litera G -->
+    <path
+        android:pathData="M77,44 C57,27 49,67 68,69 L77,66 L77,55 L67,55"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Orbita -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-32">
+
+        <path
+            android:pathData="M18,54 C18,33 90,33 90,54 C90,75 18,75 18,54 Z"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="0.9" />
+
+    </group>
+
+    <!-- Steaua -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M79,25 L81,31 L87,33 L81,35 L79,41 L77,35 L71,33 L77,31 Z" />
+
+</vector>

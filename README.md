@@ -1,38 +1,30 @@
-# FashionOutlet
+# Outlet Galaxy
 
-# 🌌 Outlet Galaxy – Fashion Experience
+Aplicație Android demonstrativă pentru facultate, dedicată explorării produselor fashion outlet. Interfață minimalistă alb-negru, realizată în Kotlin și Jetpack Compose.
 
-## 📖 Despre aplicație
+## Funcționalități
 
-**Outlet Galaxy** este o aplicație mobilă de tip outlet, dezvoltată în **Android Studio**, folosind limbajul **Kotlin** și framework-ul **Jetpack Compose**. Aplicația își propune să ofere utilizatorilor o experiență modernă și interactivă de cumpărături online, punând la dispoziție produse vestimentare prețuri reduse.
+- Autentificare, înregistrare și resetare parolă prin Firebase Authentication.
+- Catalog demonstrativ, căutare, filtre, sortare, favorite și coș.
+- Checkout demonstrativ, fără plăți sau comenzi reale.
+- My Outfits: creare, citire, actualizare și ștergere de ținute în Room, separate prin UID Firebase.
+- Galaxy Match: recomandări pe baza categoriei, stilului și bugetului.
+- Galaxy Vision: cameră și galerie, recomandări pe baza caracteristicilor introduse manual (nu analiză AI a fotografiei).
+- Shake to Discover: detectarea mișcării cu accelerometrul.
+- Galaxy Club: puncte locale per utilizator, niveluri Explorer, Navigator și Legend și reduceri demonstrative.
+- Logo, iconiță adaptivă și splash screen personalizat pe Android 12+.
 
-Conceptul aplicației se bazează pe un design **Minimalist**, inspirat din viata de zi cu zi, unde se poate observa atat din design-ul multor site-uri cat si din arhitectura noilor cladiri ca se merge pe ideea de simplu fara prea multe ornamente sau culori. Nunantele aplicatie mele sunt de negru, gri si alb accentuand ideea de minimalism.
+## Tehnologii
 
-## 🛍️ Funcționalități principale
+Kotlin, Android Studio, Jetpack Compose, Material 3, Firebase Authentication, Room/SQLite, Kotlin Coroutines și Flow, Coil 3, Android Sensor API, Activity Result API, FileProvider, Gradle și KSP.
 
-Aplicația permite explorarea produselor prin intermediul unei pagini principale (**Home**), accesibile doar in urma autentificarii/inregistrarii in aplicatie. Utilizatorii pot naviga între colecțiile dedicate femeilor și bărbaților, pot vizualiza produse și reduceri, pot căuta articole după nume sau brand și pot utiliza filtre și opțiuni de sortare pentru identificarea produselor dorite.
+## Rulare
 
-De asemenea, aplicația include un sistem de coș de cumpărături, unde utilizatorii pot adăuga produse, selecta mărimile disponibile și vizualiza valoarea totală a cumpărăturilor. Sunt prevăzute și funcționalități precum salvarea produselor favorite, autentificarea, înregistrarea utilizatorilor și gestionarea profilului personal.
+1. Clonează repository-ul și deschide proiectul în Android Studio.
+2. Configurează un proiect Firebase cu aplicația Android `com.example.outletfashion`, activează autentificarea Email/Password și adaugă propriul `google-services.json` în `app/`.
+3. Sincronizează Gradle și rulează pe un dispozitiv sau emulator Android (minSdk 26).
+4. Pentru testarea camerei și accelerometrului se recomandă un dispozitiv compatibil.
 
-## ⭐ Galaxy Club – Sistem de fidelitate
+## Limitări asumate
 
-Una dintre funcționalitățile distinctive ale aplicației este **Galaxy Club**, un sistem de fidelitate prin care utilizatorii vor putea acumula puncte în funcție de valoarea cumpărăturilor efectuate.
-
-Punctele acumulate vor putea fi utilizate ulterior pentru obținerea unor reduceri sau revendicarea unor produse și recompense speciale. Sistemul va include mai multe niveluri de membru, precum **Explorer, Navigator și Legend**, fiecare oferind beneficii și recompense specifice.
-
-## 🛠️ Tehnologii utilizate
-
-- **Kotlin** – limbajul principal de programare.
-- **Android Studio** – mediul de dezvoltare.
-- **Jetpack Compose** – realizarea interfeței grafice moderne.
-- **Material Design 3** – componente UI și principii de design.
-- **Coil** – încărcarea și afișarea imaginilor produselor.
-- **Firebase (planificat)** – autentificarea utilizatorilor și gestionarea datelor în cloud.
-
-## 🚀 Obiectivul proiectului
-
-Obiectivul principal al proiectului **Outlet Galaxy** este dezvoltarea unei aplicații Android de comerț electronic care îmbină funcționalitățile unui magazin online cu un design inovator, inspirat din spațiul cosmic.
-
-Proiectul se află în dezvoltare, urmând să fie extins prin integrarea autentificării, a unei baze de date, a sistemului de fidelitate Galaxy Club și a unor funcționalități suplimentare pentru gestionarea comenzilor.
-
-**Outlet Galaxy – Explore fashion beyond the stars.** 🌠
+Catalogul și comenzile sunt demonstrative. Favoritele, coșul și datele editabile ale profilului sunt temporare. Punctele și ținutele sunt stocate local, fără sincronizare cloud. La migrarea bazei de date a ținutelor, înregistrările vechi fără proprietar sunt păstrate separat și pot fi importate explicit în contul curent numai dacă aparțin acestuia.

@@ -1,7 +1,12 @@
-
 package com.example.outletfashion
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
+import com.example.outletfashion.data.local.LoyaltyDatabase
+import com.example.outletfashion.data.local.LoyaltyEntity
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -60,6 +65,7 @@ fun OutletGalaxyRoot() {
         currentUser != null -> {
             key(currentUser?.uid) {
                 OutletGalaxyApp(
+                    userId = currentUser!!.uid,
                     onLogout = {
                         auth.signOut()
                         currentUser = null
@@ -95,8 +101,21 @@ fun OutletGalaxyRoot() {
 
 @Composable
 fun OutletGalaxyApp(
+    userId: String,
     onLogout: () -> Unit
 ) {
+    val context = LocalContext.current
+    val dao = remember(context) { LoyaltyDatabase.getDatabase(context).loyaltyDao() }
+    val accountFlow = remember(dao, userId) { dao.observeAccount(userId) }
+    val storedAccount by accountFlow.collectAsState(initial = null)
+    val account = storedAccount ?: LoyaltyEntity(userId)
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var showGalaxyMatch by remember { mutableStateOf(false) }
+    LaunchedEffect(dao, userId) {
+        dao.createAccount(LoyaltyEntity(userId))
+    }
+
     var selectedTab by remember {
         mutableIntStateOf(0)
     }
@@ -155,6 +174,7 @@ fun OutletGalaxyApp(
                 !showCheckout &&
                 !showGalaxyVision &&
                 !showMyOutfits &&
+                !showGalaxyMatch &&
                 !showShakeDiscover &&
                 selectedProduct == null
             ) {
@@ -199,6 +219,8 @@ fun OutletGalaxyApp(
                 !showCheckout &&
                 !showGalaxyVision &&
                 !showMyOutfits &&
+                !showGalaxyMatch &&
+                !showShakeDiscover &&
                 selectedProduct == null
             ) {
                 BottomNavBar(
@@ -218,6 +240,14 @@ fun OutletGalaxyApp(
                 .background(LuxuryWhite)
         ) {
             when {
+                showGalaxyMatch -> GalaxyMatchScreen(
+                    products = sampleProducts,
+                    onProductClick = {
+                        showGalaxyMatch = false
+                        selectedProduct = it
+                    },
+                    onBack = { showGalaxyMatch = false }
+                )
                 showShakeDiscover -> ShakeToDiscoverScreen(
                     products = sampleProducts,
                     onProductClick = {
@@ -230,6 +260,7 @@ fun OutletGalaxyApp(
                 )
                 // MY OUTFITS
                 showMyOutfits -> MyOutfitsScreen(
+                    userId = userId,
                     onBack = {
                         showMyOutfits = false
                     }
@@ -250,9 +281,33 @@ fun OutletGalaxyApp(
                 // CHECKOUT
                 showCheckout -> CheckoutScreen(
                     cartItems = cartItems,
+                    discountPercent = account.pendingDiscount,
+                    busy = busy,
+                    ready = storedAccount != null,
+                    onConfirm = { points ->
+                        if (!busy && cartItems.isNotEmpty()) {
+                            busy = true
+                            scope.launch {
+                                try {
+                                    dao.finishOrder(userId, points)
+                                    cartItems.clear()
+                                    showCheckout = false
+                                    showCart = false
+                                    selectedTab = 3
+                                    Toast.makeText(context, "+$points PTS", Toast.LENGTH_SHORT).show()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Could not save order. Try again.", Toast.LENGTH_LONG).show()
+                                } finally { busy = false }
+                            }
+                        }
+                    },
                     onBack = {
-                        showCheckout = false
-                        showCart = true
+                        if (!busy) {
+                            showCheckout = false
+                            showCart = true
+                        }
                     }
                 )
 
@@ -356,97 +411,39 @@ fun OutletGalaxyApp(
                 )
 
                 // GALAXY CLUB
-                selectedTab == 3 -> GalaxyMatchScreen(
-                    products = sampleProducts,
-                    onProductClick = {
-                        selectedProduct = it
+                selectedTab == 3 -> GalaxyClubScreen(
+                    account = account,
+                    onRedeem = { cost, discount, minimumTotal ->
+                        if (!busy && storedAccount != null) {
+                            busy = true
+                            scope.launch {
+                                try {
+                                    val changed = dao.redeemReward(userId, cost, discount, minimumTotal)
+                                    Toast.makeText(context, if (changed > 0) "Reward activated" else "Reward unavailable", Toast.LENGTH_SHORT).show()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Could not save reward", Toast.LENGTH_SHORT).show()
+                                } finally { busy = false }
+                            }
+                        }
                     },
-                    onBack = {
-                        selectedTab = 0
-                    }
+                    onBack = { selectedTab = 0 }
                 )
 
                 // YOU
-                else -> Column {
-
-                    Button(
-                        onClick = {
-                            showGalaxyVision = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = 20.dp,
-                                vertical = 10.dp
-                            ),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = LuxuryBlack,
-                            contentColor = LuxuryWhite
-                        )
-                    ) {
-                        Text("GALAXY VISION · STYLE WITH PHOTO")
-                    }
-
-                    Button(
-                        onClick = {
-                            showMyOutfits = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = 20.dp,
-                                vertical = 4.dp
-                            ),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = LuxuryBlack,
-                            contentColor = LuxuryWhite
-                        )
-                    ) {
-                        Text("MY OUTFITS · MANAGE YOUR LOOKS")
-                    }
-
-                    Button(
-                        onClick = {
-                            showShakeDiscover = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = 20.dp,
-                                vertical = 4.dp
-                            ),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = LuxuryBlack,
-                            contentColor = LuxuryWhite
-                        )
-                    ) {
-                        Text("SHAKE TO DISCOVER")
-                    }
-
-                    // LOGOUT
-                    OutlinedButton(
-                        onClick = onLogout,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = 20.dp,
-                                vertical = 4.dp
-                            )
-                    ) {
-                        Text("LOG OUT")
-                    }
-
-                    Box(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        AccountScreen(
-                            favoriteCount = favoriteIds.size,
-                            onFavoritesClick = {
-                                selectedTab = 2
-                            }
-                        )
-                    }
-                }
+                else -> AccountScreen(
+                    account = account,
+                    favoriteCount = favoriteIds.size,
+                    onFavoritesClick = { selectedTab = 2 },
+                    onClubClick = { selectedTab = 3 },
+                    onMatchClick = { showGalaxyMatch = true },
+                    onVisionClick = { showGalaxyVision = true },
+                    onOutfitsClick = { showMyOutfits = true },
+                    onShakeClick = { showShakeDiscover = true },
+                    onLogout = onLogout,
+                    busy = busy
+                )
             }
         }
     }
